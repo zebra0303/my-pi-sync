@@ -3,12 +3,14 @@
 // what each panelist wrote to a browser page where Geppetto (GPT), Clark (Claude Opus)
 // and Rocky (Grok) act it out as speech bubbles.
 //
-// Usage: debate-stage.mjs <debate-dir> [--port <n>] [--no-open]
+// Usage: debate-stage.mjs <debate-dir> [--host <address>] [--port <n>] [--no-open]
+// Defaults to loopback. A LAN bind exposes the debate without authentication.
 import { execFileSync, spawn } from 'node:child_process';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { parseArgs } from 'node:util';
 
 const PANELISTS = [
   { id: 'debate-gpt', name: 'Geppetto', alias: /\b(?:geppetto|gpt)\b/gi },
@@ -20,10 +22,17 @@ const POLL_MS = 1000;
 const MAX_LINES = 4;
 const MAX_CHARS = 140;
 
-const args = process.argv.slice(2);
-const dirArg = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--port');
+const { values: options, positionals } = parseArgs({
+  options: {
+    host: { type: 'string', default: '127.0.0.1' },
+    port: { type: 'string', default: '0' },
+    'no-open': { type: 'boolean' },
+  },
+  allowPositionals: true,
+});
+const [dirArg] = positionals;
 if (!dirArg) {
-  console.error('Usage: debate-stage.mjs <debate-dir> [--port <n>] [--no-open]');
+  console.error('Usage: debate-stage.mjs <debate-dir> [--host <address>] [--port <n>] [--no-open]');
   process.exit(1);
 }
 const debateDir = resolve(dirArg);
@@ -31,8 +40,8 @@ if (!statSync(debateDir, { throwIfNoEntry: false })?.isDirectory()) {
   console.error(`Not a directory: ${debateDir}`);
   process.exit(1);
 }
-const portIndex = args.indexOf('--port');
-const port = portIndex >= 0 ? Number(args[portIndex + 1]) : 0;
+const host = options.host;
+const port = Number(options.port);
 const page = readFileSync(new URL('./debate-stage.html', import.meta.url), 'utf8');
 
 // "Grok 4.7 Fast, medium" from the agent's pinned `model:` / `thinking-level:` and the omp
@@ -396,9 +405,10 @@ const server = createServer((req, res) => {
     req.on('close', () => clients.delete(res));
     return;
   }
-  // The page's folder path opens the debate folder; only the page itself may ask (same origin).
+  // Opening Finder is local-only, even when the debate is shared over the LAN.
   if (req.url === '/open-folder' && req.method === 'POST') {
-    if (req.headers.origin !== `http://127.0.0.1:${server.address().port}`) return res.writeHead(403).end();
+    const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
+    if (!local || req.headers.origin !== `http://127.0.0.1:${server.address().port}`) return res.writeHead(403).end();
     openWithOs(debateDir, () => console.error(`Could not open ${debateDir}.`));
     return res.writeHead(204).end();
   }
@@ -411,9 +421,13 @@ const server = createServer((req, res) => {
   res.writeHead(404).end();
 });
 
-server.listen(port, '127.0.0.1', () => {
-  const url = `http://127.0.0.1:${server.address().port}/`;
+server.listen(port, host, () => {
+  const address = server.address();
+  const browserHost = ['0.0.0.0', '::'].includes(address.address)
+    ? '127.0.0.1'
+    : address.family === 'IPv6' ? `[${address.address}]` : address.address;
+  const url = `http://${browserHost}:${address.port}/`;
   console.log(`Debate stage: ${url} (watching ${debateDir})`);
-  if (args.includes('--no-open')) return;
+  if (options['no-open']) return;
   openWithOs(url, () => console.error(`Could not launch a browser; open ${url} manually.`));
 });

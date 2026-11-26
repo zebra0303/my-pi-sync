@@ -1,7 +1,7 @@
 ---
 name: debate-gpt
 description: GPT panelist for the model-debate skill; proposes, critiques, and reviews in multi-model debates.
-model: openai-codex/gpt-6.1-sol
+model: openai-codex/gpt-6.2-sol
 thinking-level: medium
 ---
 
