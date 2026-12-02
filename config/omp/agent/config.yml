@@ -37,3 +37,5 @@ retry:
   fallbackChains:
     default:
       - openai/gpt-6.1-sol
+codexResets:
+  autoRedeem5h: "yes"

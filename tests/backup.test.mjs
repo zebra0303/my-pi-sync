@@ -103,6 +103,26 @@ test('backs up both agents when both are configured', () => {
   assert.ok(fs.existsSync(path.join(roots.ompDst, 'agent/config.yml')));
 });
 
+test('excludes synced pi skills while preserving local skills and source files', (t) => {
+  const roots = makeRoots('backup-synced-');
+  t.after(() => fs.rmSync(path.dirname(roots.piSrc), { recursive: true, force: true }));
+  seedPi(roots);
+  const syncedSkill = path.join('skills', 'synced', 'bucket', 'docx', 'SKILL.md');
+  const syncState = path.join('skills', 'synced', 'bucket', '.last-complete-round');
+  const localSkill = path.join('skills', 'custom', 'SKILL.md');
+  write(path.join(roots.piSrc, syncedSkill), '# synced docx\n');
+  write(path.join(roots.piSrc, syncState), 'complete\n');
+  write(path.join(roots.piSrc, localSkill), '# custom skill\n');
+
+  backup(roots, ['pi']);
+  backup(roots, ['pi']);
+
+  assert.equal(fs.existsSync(path.join(roots.piDst, 'skills', 'synced')), false);
+  assert.equal(fs.readFileSync(path.join(roots.piDst, localSkill), 'utf8'), '# custom skill\n');
+  assert.equal(fs.readFileSync(path.join(roots.piSrc, syncedSkill), 'utf8'), '# synced docx\n');
+  assert.equal(fs.readFileSync(path.join(roots.piSrc, syncState), 'utf8'), 'complete\n');
+});
+
 test('skips an agent that is not installed', () => {
   const roots = makeRoots('backup-partial-');
   seedOmp(roots);

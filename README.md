@@ -92,6 +92,7 @@ pi:
 - `~/.pi/agent/sessions/` — conversation/session logs
 - `~/.pi/agent/bin`, `git`, `npm`, `install` — generated or installed artifacts
 - `__pycache__/` — regenerated Python bytecode
+- `~/.pi/agent/skills/synced/` — externally synchronized skills and sync state; keep local, exclude from backup
 
 omp:
 

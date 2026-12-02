@@ -18,6 +18,7 @@ mkdir -p "$DST"
 # - bin/, git/, npm/: generated package/runtime artifacts
 # - /install/: pi's managed runtime install (releases/<version>/node_modules)
 # - __pycache__/: Python bytecode caches regenerated when skill scripts run
+# - /skills/synced/: externally synchronized skills and sync state
 # --checksum instead of rsync's size+mtime quick check: destination mtimes have
 # one-second granularity, so a same-size edit written in the same second as the
 # previous backup would look unchanged and never reach the repo.
@@ -29,6 +30,7 @@ rsync -av --checksum \
   --exclude 'npm/' \
   --exclude '/install/' \
   --exclude '__pycache__/' \
+  --exclude '/skills/synced/' \
   "$SRC/" "$DST/"
 
 # Materialize theme JSON files from installed pi packages. Package sources are

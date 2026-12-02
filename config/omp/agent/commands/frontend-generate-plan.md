@@ -1,0 +1,1 @@
+/Users/larry/.claude/commands/frontend-generate-plan.md

@@ -1,0 +1,1 @@
+/Users/larry/.codex/prompts/frontend-generate-plan.md

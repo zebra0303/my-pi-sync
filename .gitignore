@@ -9,6 +9,7 @@ bin/
 git/
 npm/
 *.jsonl
+/config/pi/agent/skills/synced/
 
 # omp secrets / volatile data: never commit these
 .env

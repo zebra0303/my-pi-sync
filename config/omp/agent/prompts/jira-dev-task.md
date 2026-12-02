@@ -1,0 +1,1 @@
+/Users/larry/.codex/prompts/jira-dev-task.md
