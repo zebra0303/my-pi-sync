@@ -84,6 +84,14 @@ feat: add social login [IM2X-123]
 fix(api): resolve CORS issue [CXR40XX-123]
 ```
 
+### GitHub PR assignee and labels
+
+When creating a PR (including a draft), unless the user specifies otherwise:
+
+- Assign the authenticated GitHub user with `gh pr create --assignee @me`. This is not a reviewer request.
+- Check `gh label list --limit 1000 --json name,description` in the target repository. Select the smallest set of existing labels that describes the primary changes. Pass each exact name, including any emoji, via `--label`. If nothing fits, report that and leave labels unset; don't create labels without approval.
+- Verify `gh pr view <number> --json assignees,labels,isDraft`. If metadata is missing, update that PR with `gh pr edit --add-assignee @me` or `--add-label` as needed, preserving other metadata. Report any permission failure; don't recreate the PR.
+
 ### Merge Strategy
 
 Use **Squash & Merge** as the default merge strategy.
