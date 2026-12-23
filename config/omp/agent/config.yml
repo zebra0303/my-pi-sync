@@ -7,7 +7,7 @@ modelRoles:
   smol: cursor/grok-4.7:medium
   plan: openai-codex/gpt-6.2-sol:medium
   slow: openai/gpt-6.1-sol:medium
-  default: openai/gpt-6.3-astra:medium
+  default: anthropic/claude-opus-5-6:medium
 statusLine:
   separator: powerline
   preset: default
